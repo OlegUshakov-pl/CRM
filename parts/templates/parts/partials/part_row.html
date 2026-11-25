@@ -1,0 +1,23 @@
+<tr class="border-b border-[#e8e8e8] dark:border-gray-700/50 hover:bg-[#f8f8f8] dark:hover:bg-[#111]" data-part-pk="{{ part.pk }}">
+    <td class="py-3 px-4">{{ part.number|default:"—" }}</td>
+    {% if style != 'category' %}
+    <td class="py-3 px-4">{{ part.file_ext|default:"—" }}</td>
+    <td class="py-3 px-4">{{ part.category.name|default:"—" }}</td>
+    {% endif %}
+    {% if style == 'full' or style == 'category' %}
+    <td class="py-3 px-4">{{ part.project.name|default:"—" }}</td>
+    {% endif %}
+    <td class="py-3 px-4">{{ part.size|default:"—" }}</td>
+    <td class="py-3 px-4">{{ part.rev|default:"—" }}</td>
+    <td class="py-3 px-4">{{ part.created|date:"Y-m-d"|default:"—" }}</td>
+    <td class="py-3 px-4">{{ part.updated|date:"Y-m-d"|default:"—" }}</td>
+    <td class="py-3 px-4 whitespace-nowrap">
+        <button type="button" title="Edit"
+                hx-get="{% url 'parts:row_edit' part.pk %}?style={{ style }}"
+                hx-target="closest tr" hx-swap="outerHTML"
+                class="text-indigo-600 hover:underline mr-3">✎</button>
+        <button type="button" title="Delete" tabindex="-1"
+                @click="$store.deleteModal.open('{% url 'parts:delete' part.pk %}', '{{ part.number|escapejs }}', window.location.href, {inline: true, pk: {{ part.pk }}})"
+                class="text-red-600 hover:underline">×</button>
+    </td>
+</tr>

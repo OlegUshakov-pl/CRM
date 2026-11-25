@@ -1,0 +1,42 @@
+<div x-data="partsBatch('{{ batch_url }}', {target: '{{ refresh_target }}', refreshUrl: '{{ refresh_url }}'})"
+     class="border-t border-[#e8e8e8] dark:border-gray-700 pt-4 mt-5">
+    <div class="flex items-center justify-between mb-3">
+        <h3 class="text-[13px] font-medium text-gray-700 dark:text-gray-300">Add parts</h3>
+        <span class="text-[12px] text-gray-400">Enter — new row · Ctrl+Enter — save all</span>
+    </div>
+
+    <div class="space-y-2" @keydown.ctrl.enter.prevent="saveAll()">
+        <template x-for="row in rows" :key="row.id">
+            <div :data-row-id="row.id" class="flex flex-wrap items-start gap-2">
+                <input type="text" :name="'number_' + row.id" x-model="row.number" placeholder="Number"
+                       @keydown.enter.prevent="addRow(true)"
+                       class="w-[150px] px-2 py-1.5 border border-[#e8e8e8] text-[13px] outline-none focus:border-violet-300 dark:bg-black dark:text-white">
+                <select :name="'category_' + row.id" x-model="row.category"
+                        class="px-2 py-1.5 border border-[#e8e8e8] text-[13px] outline-none focus:border-violet-300 dark:bg-black dark:text-white">
+                    <option value="">Category</option>
+                    {% for category in categories %}
+                    <option value="{{ category.pk }}">{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+                <input type="text" :name="'rev_' + row.id" x-model="row.rev" placeholder="Rev"
+                       class="w-[80px] px-2 py-1.5 border border-[#e8e8e8] text-[13px] outline-none focus:border-violet-300 dark:bg-black dark:text-white">
+                <input type="file" :name="'file_' + row.id" @change="row.file = $event.target.files[0]"
+                       class="max-w-[210px] px-2 py-1.5 text-[13px] dark:text-white file:mr-2 file:py-1 file:px-2 file:border-0 file:bg-gray-100 file:text-xs">
+                <button type="button" title="Remove row" tabindex="-1" @click="removeRow(row.id)"
+                        class="px-2 py-1.5 text-gray-400 hover:text-red-600 text-[16px] leading-none">×</button>
+                <div class="w-full text-[12px] text-red-600" x-show="errors[row.id]">
+                    <template x-for="message in errors[row.id]" :key="message">
+                        <div x-text="message"></div>
+                    </template>
+                </div>
+            </div>
+        </template>
+    </div>
+
+    <div class="flex items-center gap-3 mt-4">
+        <button type="button" @click="addRow(true)"
+                class="px-4 py-2 bg-violet-400 hover:opacity-90 text-white font-medium text-[13px] rounded-[20px]">+ Add row</button>
+        <button type="button" @click="saveAll()" :disabled="busy"
+                class="px-4 py-2 bg-green-500 hover:bg-green-600 text-white font-medium text-[13px] rounded-[20px] disabled:opacity-50">Save all</button>
+    </div>
+</div>

@@ -1,0 +1,32 @@
+<div id="parts-box">
+    <p class="text-[12px] text-gray-500 dark:text-gray-400 mb-3">{{ page_obj.paginator.count }} item(s)</p>
+    {% if parts %}
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="border-b border-[#e8e8e8] dark:border-gray-700 text-left">
+                    <th class="py-3 px-4 font-medium text-[#8d8d8d]">Number</th>
+                    <th class="py-3 px-4 font-medium text-[#8d8d8d]">Extension</th>
+                    <th class="py-3 px-4 font-medium text-[#8d8d8d]">Category</th>
+                    {% if style == 'full' %}
+                    <th class="py-3 px-4 font-medium text-[#8d8d8d]">Project</th>
+                    {% endif %}
+                    <th class="py-3 px-4 font-medium text-[#8d8d8d]">Size</th>
+                    <th class="py-3 px-4 font-medium text-[#8d8d8d]">Rev</th>
+                    <th class="py-3 px-4 font-medium text-[#8d8d8d]">Created</th>
+                    <th class="py-3 px-4 font-medium text-[#8d8d8d]">Updated</th>
+                    <th class="py-3 px-4 font-medium text-[#8d8d8d]"></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for part in parts %}
+                {% include 'parts/partials/part_row.html' with part=part style=style %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-[#8d8d8d] dark:text-gray-400 text-center py-10">No drawings yet.</p>
+    {% endif %}
+    {% include 'includes/pagination.html' with page_obj=page_obj %}
+</div>

@@ -1,0 +1,38 @@
+<div id="categories-box">
+    <form hx-post="{% url 'parts:category_save' %}"
+          hx-target="#categories-box" hx-swap="outerHTML"
+          class="flex flex-wrap items-center gap-2 mb-4">
+        {% csrf_token %}
+        <input type="text" name="name" placeholder="Category name"
+               class="px-3 py-2 border border-[#e8e8e8] text-[13px] outline-none focus:border-violet-300 dark:bg-black dark:text-white">
+        <button type="submit" class="px-4 py-2 bg-violet-400 hover:opacity-90 text-white font-medium text-[13px] rounded-[20px]">+ Add Category</button>
+        {% if error %}<p class="w-full text-[12px] text-red-600">{{ error }}</p>{% endif %}
+    </form>
+
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="border-b border-[#e8e8e8] text-left">
+                    <th class="py-3 px-4 font-medium text-[#8d8d8d]">Name</th>
+                    <th class="py-3 px-4 font-medium text-[#8d8d8d]">Drawings</th>
+                    <th class="py-3 px-4 font-medium text-[#8d8d8d]"></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for category in categories %}
+                <tr class="border-b border-[#e8e8e8] hover:bg-[#f8f8f8]">
+                    <td class="py-3 px-4"><a href="{% url 'parts:category_detail' category.pk %}" class="text-indigo-600 hover:underline">{{ category.name }}</a></td>
+                    <td class="py-3 px-4">{{ category.parts.count }}</td>
+                    <td class="py-3 px-4">
+                        <button @click="$store.deleteModal.open('{% url 'parts:category_delete' category.pk %}', '{{ category.name }}')" class="text-red-500 hover:underline text-sm">Delete</button>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" class="py-10 text-center text-[#8d8d8d]">No categories yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>

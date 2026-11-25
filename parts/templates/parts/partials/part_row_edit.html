@@ -1,0 +1,42 @@
+<tr class="border-b border-[#e8e8e8] dark:border-gray-700/50 bg-[#fafafa] dark:bg-[#111]" data-edit-row="1" data-part-pk="{{ part.pk }}">
+    <td colspan="{% if style == 'full' %}9{% elif style == 'category' %}7{% else %}8{% endif %}" class="py-2 px-3">
+        {% csrf_token %}
+        <div class="flex flex-wrap items-start gap-2">
+            <div>
+                <input type="text" name="number" value="{{ form.number.value|default:'' }}" placeholder="Number"
+                       class="w-[130px] px-2 py-1.5 border border-[#e8e8e8] text-[13px] outline-none focus:border-violet-300 dark:bg-black dark:text-white">
+                {% if errors.number %}<p class="mt-1 text-xs text-red-600">{{ errors.number.0 }}</p>{% endif %}
+            </div>
+            <div>
+                <select name="category" class="px-2 py-1.5 border border-[#e8e8e8] text-[13px] outline-none focus:border-violet-300 dark:bg-black dark:text-white">
+                    <option value="">Category</option>
+                    {% for category in categories %}
+                    <option value="{{ category.pk }}" {% if form.category.value == category.pk|stringformat:'s' %}selected{% endif %}>{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+                {% if errors.category %}<p class="mt-1 text-xs text-red-600">{{ errors.category.0 }}</p>{% endif %}
+            </div>
+            <div>
+                <input type="text" name="rev" value="{{ form.rev.value|default:'' }}" placeholder="Rev"
+                       class="w-[70px] px-2 py-1.5 border border-[#e8e8e8] text-[13px] outline-none focus:border-violet-300 dark:bg-black dark:text-white">
+                {% if errors.rev %}<p class="mt-1 text-xs text-red-600">{{ errors.rev.0 }}</p>{% endif %}
+            </div>
+            <div>
+                <input type="file" name="file"
+                       class="max-w-[190px] px-2 py-1.5 text-[13px] dark:text-white file:mr-2 file:py-1 file:px-2 file:border-0 file:bg-gray-100 file:text-xs">
+                {% if errors.file %}<p class="mt-1 text-xs text-red-600">{{ errors.file.0 }}</p>{% endif %}
+            </div>
+            <button type="button" title="Save" tabindex="-1"
+                    hx-post="{% url 'parts:row_edit' part.pk %}?style={{ style }}"
+                    hx-include="closest tr" hx-target="closest tr" hx-swap="outerHTML"
+                    hx-encoding="multipart/form-data"
+                    hx-trigger="click, save from:closest tr"
+                    class="px-2 py-1.5 bg-green-500 text-white text-[13px] rounded">✓</button>
+            <button type="button" title="Cancel" tabindex="-1"
+                    hx-get="{% url 'parts:row_cancel' part.pk %}?style={{ style }}"
+                    hx-target="closest tr" hx-swap="outerHTML"
+                    hx-trigger="click, cancel from:closest tr"
+                    class="px-2 py-1.5 bg-gray-100 text-gray-700 text-[13px] rounded">×</button>
+        </div>
+    </td>
+</tr>
