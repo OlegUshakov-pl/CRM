@@ -19,6 +19,7 @@
                     {% endfor %}
                 </select>
                 <input type="text" :name="'rev_' + row.id" x-model="row.rev" placeholder="Rev"
+                       @keydown.enter.prevent="addRow(true)"
                        class="w-[80px] px-2 py-1.5 border border-[#e8e8e8] text-[13px] outline-none focus:border-violet-300 dark:bg-black dark:text-white">
                 <input type="file" :name="'file_' + row.id" @change="row.file = $event.target.files[0]"
                        class="max-w-[210px] px-2 py-1.5 text-[13px] dark:text-white file:mr-2 file:py-1 file:px-2 file:border-0 file:bg-gray-100 file:text-xs">
