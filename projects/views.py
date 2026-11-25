@@ -143,7 +143,7 @@ def project_edit(request, slug):
     available_contacts = Contact.objects.filter(is_active=True).exclude(projects=project)
     available_companies = Company.objects.filter(is_active=True).exclude(pk=project.company_id) if project.company_id else Company.objects.filter(is_active=True)
 
-    from parts.models import Part
+    from parts.models import Part, Category
     all_parts = project.parts.select_related('category').all()
     edit_models = [p for p in all_parts if p.is_model][:4]
     edit_drawings = [p for p in all_parts if not p.is_model and not p.is_dxf][:4]
@@ -207,6 +207,7 @@ def project_edit(request, slug):
         'edit_models_count': edit_models_count,
         'edit_drawings_count': edit_drawings_count,
         'edit_dxfs_count': edit_dxfs_count,
+        'categories': Category.objects.all(),
         'pdf_files': pdf_files,
         'pdf_files_count': len(pdf_files),
         'non_pdf_docs': non_pdf_docs,
