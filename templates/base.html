@@ -227,6 +227,7 @@
 
     {% include 'includes/slide_over.html' %}
     {% include 'chat_modal.html' %}
+    {% include 'includes/inline_batch_component.html' %}
 
     <!-- Delete Confirmation Modal -->
     <div x-cloak x-data x-show="$store.deleteModal.show" class="fixed inset-0 z-50 flex items-center justify-center">
@@ -244,7 +245,7 @@
             </div>
             <div class="flex justify-end gap-3 mt-6">
                 <button @click="$store.deleteModal.close()" class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-[#1a1a1a] hover:bg-gray-200 dark:hover:bg-[#222] transition-colors">Cancel</button>
-                <form method="post" :action="$store.deleteModal.deleteUrl">
+                <form id="delete-modal-form" method="post" :action="$store.deleteModal.deleteUrl">
                     {% csrf_token %}
                     <input type="hidden" name="next" :value="$store.deleteModal.nextUrl">
                     <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-red-500 hover:bg-red-600 transition-colors">Delete</button>
@@ -309,8 +310,17 @@
                 deleteUrl: '',
                 itemName: '',
                 nextUrl: '',
-                open(url, name, next) { this.deleteUrl = url; this.itemName = name; this.nextUrl = next || ''; this.show = true; },
-                close() { this.show = false; }
+                inline: false,
+                objectPk: null,
+                open(url, name, next, options) {
+                    this.deleteUrl = url;
+                    this.itemName = name;
+                    this.nextUrl = next || '';
+                    this.inline = !!(options && options.inline);
+                    this.objectPk = (options && options.pk) || null;
+                    this.show = true;
+                },
+                close() { this.show = false; this.inline = false; this.objectPk = null; }
             });
         });
 
@@ -358,6 +368,51 @@
         document.addEventListener('contactSaved', function() {
             closeSlideOver();
             window.location.href = '{% url "contacts:contact_list" %}';
+        });
+
+        // Inline edit rows come back with 422 and a replacement row — allow the swap.
+        document.addEventListener('htmx:beforeSwap', function(evt) {
+            if (evt.detail.xhr && evt.detail.xhr.status === 422) {
+                evt.detail.shouldSwap = true;
+                evt.detail.isError = false;
+            }
+        });
+
+        // Parts rows use the existing delete modal, but remove the row without a reload.
+        document.addEventListener('submit', function(evt) {
+            if (!evt.target.matches || !evt.target.matches('#delete-modal-form')) return;
+            var store = window.Alpine && Alpine.store('deleteModal');
+            if (!store || !store.inline) return;
+            evt.preventDefault();
+            var form = evt.target;
+            var body = new FormData(form);
+            body.append('inline', '1');
+            fetch(form.getAttribute('action'), {
+                method: 'POST',
+                body: body,
+                credentials: 'same-origin',
+                headers: {'X-CSRFToken': getCSRFToken(), 'X-Requested-With': 'XMLHttpRequest'}
+            }).then(function(response) {
+                if (!response.ok) return;
+                var pk = store.objectPk;
+                store.close();
+                var row = pk ? document.querySelector('tr[data-part-pk="' + pk + '"]') : null;
+                if (!row) return;
+                row.remove();
+                var tbody = row.closest('tbody');
+                if (tbody && !tbody.querySelector('tr') && document.getElementById('parts-box')) {
+                    htmx.ajax('GET', window.location.href, {target: '#parts-box', swap: 'outerHTML'});
+                }
+            }).catch(function() {});
+        });
+
+        // Enter saves, Escape cancels an inline edit row.
+        document.addEventListener('keydown', function(evt) {
+            if (!evt.target || !evt.target.closest) return;
+            var row = evt.target.closest('tr[data-edit-row]');
+            if (!row) return;
+            if (evt.key === 'Escape') { evt.preventDefault(); htmx.trigger(row, 'cancel'); }
+            else if (evt.key === 'Enter') { evt.preventDefault(); htmx.trigger(row, 'save'); }
         });
     </script>
     {% block extra_scripts %}{% endblock %}

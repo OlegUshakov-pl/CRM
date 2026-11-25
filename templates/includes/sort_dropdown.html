@@ -8,6 +8,7 @@
         {% for field, label in sort_options %}
         <button hx-get="{{ sort_url }}"
                 hx-target="{{ sort_target|default:'#material-list' }}"
+                hx-swap="{{ sort_swap|default:'innerHTML' }}"
                 hx-include="#filter-form"
                 hx-vals='{"sort":"{{ field }}","order":"{% if current_sort == field and current_order == 'asc' %}desc{% else %}asc{% endif %}"}'
                 onclick="document.getElementById('sort-dropdown').classList.remove('show');"

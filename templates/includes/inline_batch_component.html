@@ -1,0 +1,80 @@
+{# One Alpine component for all inline "batch of rows" forms. #}
+<script>
+document.addEventListener('alpine:init', function() {
+    Alpine.data('partsBatch', function(url, options) {
+        var opts = options || {};
+        return {
+            rows: [],
+            nextId: 1,
+            errors: {},
+            busy: false,
+            maxRows: 50,
+
+            init: function() {
+                this.addRow(false);
+            },
+
+            addRow: function(focus) {
+                if (this.rows.length >= this.maxRows) return;
+                var id = this.nextId++;
+                this.rows.push({id: id, number: '', category: '', rev: '', file: null});
+                this.errors = {};
+                if (focus) {
+                    var self = this;
+                    this.$nextTick(function() {
+                        var input = self.$el.querySelector('[data-row-id="' + id + '"] input[name="number_' + id + '"]');
+                        if (input) input.focus();
+                    });
+                }
+            },
+
+            removeRow: function(id) {
+                if (this.rows.length === 1) return;
+                var index = this.rows.findIndex(function(row) { return row.id === id; });
+                if (index !== -1) this.rows.splice(index, 1);
+                this.errors = {};
+            },
+
+            saveAll: function() {
+                if (this.busy) return;
+                var self = this;
+                this.busy = true;
+                this.errors = {};
+                var body = new FormData();
+                body.append('csrfmiddlewaretoken', getCSRFToken());
+                body.append('row_ids', this.rows.map(function(row) { return row.id; }).join(','));
+                this.rows.forEach(function(row) {
+                    body.append('number_' + row.id, row.number || '');
+                    body.append('category_' + row.id, row.category || '');
+                    body.append('rev_' + row.id, row.rev || '');
+                    if (row.file) body.append('file_' + row.id, row.file, row.file.name);
+                });
+                fetch(url, {
+                    method: 'POST',
+                    body: body,
+                    credentials: 'same-origin',
+                    headers: {'X-CSRFToken': getCSRFToken(), 'X-Requested-With': 'XMLHttpRequest'}
+                }).then(function(response) {
+                    self.busy = false;
+                    if (response.status === 422) {
+                        return response.json().then(function(data) {
+                            self.errors = data.errors || {};
+                        });
+                    }
+                    if (!response.ok) return;
+                    self.rows = [];
+                    self.nextId = 1;
+                    self.addRow(false);
+                    var refreshTarget = opts.target || '';
+                    var refreshUrl = opts.refreshUrl || window.location.href;
+                    if (refreshTarget) {
+                        htmx.ajax('GET', refreshUrl, {target: refreshTarget, swap: 'outerHTML'});
+                    }
+                }).catch(function() {
+                    self.busy = false;
+                });
+            }
+        };
+    });
+});
+</script>
